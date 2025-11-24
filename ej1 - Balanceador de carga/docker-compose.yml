@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  pagina1:
+    image: nginx:latest
+    container_name: pagina1
+    networks:
+      - mi_red_balanceador
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html
+
+  pagina2:
+    image: nginx:latest
+    container_name: pagina2
+    networks:
+      - mi_red_balanceador
+    volumes:
+      - ./index2.html:/usr/share/nginx/html/index.html
+
+  balanceador:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mi_balanceador_de_carga
+    ports:
+      - "8099:80"
+    networks:
+      - mi_red_balanceador
+
+networks:
+  mi_red_balanceador:
+    driver: bridge

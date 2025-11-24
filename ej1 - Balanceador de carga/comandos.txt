@@ -1,0 +1,32 @@
+docker run -d -p 8090:80 -v "C:/Users/MerxDev/Desktop/nginx/ej1 - Balanceador de carga/index.html:/usr/share/nginx/html/index.html" --name pagina1 nginx
+
+docker run -d -v "C:/Users/MerxDev/Desktop/nginx/ej1 - Balanceador de carga/index2.html:/usr/share/nginx/html/index.html" --name pagina2 nginx
+
+
+
+
+docker run -d -p 8099:80 --network mi_red_balanceador -v "C:/Users/MerxDev/Desktop/nginx/ej1 - Balanceador de carga/nginx.conf:/etc/nginx/nginx.conf" --name mi_balanceador_de_carga nginx
+
+
+
+
+docker network create mi_red_balanceador
+
+docker network connect mi_red_balanceador pagina1
+docker network connect mi_red_balanceador pagina2
+
+# Crear la red personalizada
+docker network create mi_red_balanceador
+
+# Crear el contenedor pagina1 en la red
+docker run -d --name pagina1 --network mi_red_balanceador -v "C:/Users/MerxDev/Desktop/nginx/ej1 - Balanceador de carga/index.html:/usr/share/nginx/html/index.html" nginx
+
+# Crear el contenedor pagina2 en la red
+docker run -d --name pagina2 --network mi_red_balanceador -v "C:/Users/MerxDev/Desktop/nginx/ej1 - Balanceador de carga/index2.html:/usr/share/nginx/html/index.html" nginx
+
+# Construir la imagen personalizada del balanceador
+docker build -t mi_balanceador_custom "C:/Users/MerxDev/Desktop/nginx/ej1 - Balanceador de carga"
+
+# Crear el contenedor balanceador usando la imagen personalizada
+docker run -d -p 8099:80 --network mi_red_balanceador --name mi_balanceador_de_carga mi_balanceador_custom
+
